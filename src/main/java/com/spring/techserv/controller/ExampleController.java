@@ -36,4 +36,7 @@ public class ExampleController {
     public void getAdmin() {
         service.getAdmin();
     }
+
+
+
 }

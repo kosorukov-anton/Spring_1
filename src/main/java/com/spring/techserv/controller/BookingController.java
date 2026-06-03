@@ -106,7 +106,7 @@ public class BookingController {
 
     //Редактирование брони любого пользователя.
   //  @PreAuthorize("hasRole('OPERATOR')")
- //   @Operation(summary = "Доступен только авторизованным пользователям с ролью OPERATOR")
+ //   @Operation(summary = "Доступен только авторизованным пользователям с ролью OPERATOR ")
     @PostMapping("/{id}")
     public Long editBooking(
             @Positive

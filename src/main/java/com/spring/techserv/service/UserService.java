@@ -31,7 +31,7 @@ public class UserService {
      * @return созданный пользователь
      */
     public User create(User user) {
-        if (repository.existsByUsername(user.getUsername())) {
+       /* if (repository.existsByUsername(user.getUsername())) {
             // Заменить на свои исключения
             throw new RuntimeException("Пользователь с таким именем уже существует");
         }
@@ -39,7 +39,7 @@ public class UserService {
         if (repository.existsByEmail(user.getEmail())) {
             throw new RuntimeException("Пользователь с таким email уже существует");
         }
-
+*/
         return save(user);
     }
 
@@ -88,5 +88,12 @@ public class UserService {
         var user = getCurrentUser();
         user.setRole(Role.ROLE_ADMIN);
         save(user);
+    }
+
+    public void update(User user) {
+        User userOld=getByUsername(user.getUsername());
+        userOld.setEmail(user.getEmail());
+        userOld.setPassword(user.getPassword());
+        save(userOld);
     }
 }

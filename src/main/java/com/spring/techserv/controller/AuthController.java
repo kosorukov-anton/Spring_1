@@ -23,27 +23,33 @@ public class AuthController {
 
 
     @Operation(summary = "Регистрация пользователя")
-    @PostMapping("/sign-up")
+    @PostMapping("permit/sign-up")
     public JwtAuthenticationResponse signUp(@RequestBody @Valid SignUpRequestDTO request) {
         return authenticationService.signUp(request);
     }
 
     @Operation(summary = "Авторизация пользователя")
-    @PostMapping("/sign-in")
+    @PostMapping("permit/sign-in")
     public JwtAuthenticationResponse signIn(@RequestBody @Valid SignInRequestDTO request) {
         return authenticationService.signIn(request);
     }
 
     @Operation(summary = "Регистрация оператора")
-    @PostMapping("/sign-up-operator")
+    @PostMapping("permit/sign-up-operator")
     public JwtAuthenticationResponse signUpOperator(@RequestBody @Valid SignUpRequestDTO request) {
         return authenticationService.signUpOperator(request);
     }
 
-    @GetMapping("/get-admin")
+    @GetMapping("permit/get-admin")
     @Operation(summary = "Получить роль ADMIN (для демонстрации)")
     public void getAdmin() {
         service.getAdmin();
+    }
+
+    @Operation(summary = "Обновление данных оператора")
+    @PostMapping("/updateOper")
+    public JwtAuthenticationResponse updateOperator(@RequestBody @Valid SignUpRequestDTO request) {
+        return authenticationService.updateOperator(request);
     }
 
 }

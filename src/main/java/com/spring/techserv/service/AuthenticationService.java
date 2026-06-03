@@ -6,6 +6,7 @@ import com.spring.techserv.dto.SignUpRequestDTO;
 import com.spring.techserv.constants.Role;
 
 import com.spring.techserv.entity.User;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.authentication.AuthenticationManager;
@@ -54,17 +55,14 @@ public class AuthenticationService {
                 request.getUsername(),
                 request.getPassword()
         ));
-
         var user = userService
                 .userDetailsService()
                 .loadUserByUsername(request.getUsername());
-
         var jwt = jwtService.generateToken(user);
         return new JwtAuthenticationResponse(jwt);
     }
 
     public JwtAuthenticationResponse signUpOperator(SignUpRequestDTO request) {
-
         var user = User.builder()
                 .username(request.getUsername())
                 .email(request.getEmail())
@@ -78,4 +76,19 @@ public class AuthenticationService {
         return new JwtAuthenticationResponse(jwt);
     }
 
+
+    public JwtAuthenticationResponse updateOperator(@Valid SignUpRequestDTO request) {
+        //username - уникально и неизменяемо
+        var user = User.builder()
+                .username(request.getUsername())
+                .email(request.getEmail())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .role(Role.ROLE_OPERATOR)
+                .build();
+
+        userService.update(user);
+
+        var jwt = jwtService.generateToken(user);
+        return new JwtAuthenticationResponse(jwt);
+    }
 }

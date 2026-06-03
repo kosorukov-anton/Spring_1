@@ -1,7 +1,5 @@
 package com.spring.techserv.config;
 
-
-
 import com.spring.techserv.service.JwtAuthenticationFilter;
 import com.spring.techserv.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -50,9 +48,10 @@ public class SecurityConfiguration {
                 // Настройка доступа к конечным точкам
                 .authorizeHttpRequests(request -> request
                         // Можно указать конкретный путь, * - 1 уровень вложенности, ** - любое количество уровней вложенности
-                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/auth/permit/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-resources/*", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/v1/techserv").hasRole("OPERATOR")
+                        .requestMatchers("/auth/updateOper").hasRole("OPERATOR")
                         .anyRequest().authenticated())
                 .sessionManagement(manager -> manager.sessionCreationPolicy(STATELESS))
                 .authenticationProvider(authenticationProvider())
