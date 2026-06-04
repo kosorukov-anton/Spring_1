@@ -6,7 +6,6 @@ import com.spring.techserv.mapper.ServiceMapper;
 import com.spring.techserv.repository.ServiceRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @RequiredArgsConstructor
