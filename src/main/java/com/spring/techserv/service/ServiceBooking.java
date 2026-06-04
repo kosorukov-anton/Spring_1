@@ -46,7 +46,15 @@ public class ServiceBooking {
         booking.setTechService(techService);
         booking.setFixedCost(techService.getCost());
         bookingRepository.save(booking);
+
+        String messageText="Здравствуйте, "+ user.getUsername()+
+                ".\n  Создан новый заказ. \n Данные бронирования:\n  Тип услуги: "+
+                booking.getTechService().getTitle() +"\n Стоимость: "+booking.getFixedCost()
+                +" руб. \n Время: "+booking.getTime();
+        AdvNotification advNotification = new AdvNotification(messageText,user);
+        notificationService.sendNotification(advNotification, user);
         return booking.getIdBooking();
+
     }
 
     public BookingResponseDTO findByTime(LocalDateTime time) {
@@ -92,7 +100,7 @@ public class ServiceBooking {
             bookingDB.setTime(bookingUpdate.getTime());
             System.out.println("время изменили");
         }
-        String messageText="Здравствуйте,"+ user.getUsername()+
+        String messageText="Здравствуйте, "+ user.getUsername()+
                 ".\n  Данные заказа изменены. \n Актуальные данные о бронировании:.\n  Тип услуги: "+
                 bookingDB.getTechService().getTitle() +"\n Стоимость: "+bookingDB.getFixedCost()
                 +" руб. \n Время: "+bookingDB.getTime();

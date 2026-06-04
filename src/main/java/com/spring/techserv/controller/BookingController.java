@@ -50,15 +50,6 @@ public class BookingController {
         return null;
     }
 
-    //Отмена брони
-    @PutMapping("/cancel/{id}")
-    public Long editService(
-            @Positive
-            @PathVariable
-                    ("id") int idBooking){
-        return 0L;
-    }
-
     //Редактирование времени брони
    /* @Future
     @RequestBody
