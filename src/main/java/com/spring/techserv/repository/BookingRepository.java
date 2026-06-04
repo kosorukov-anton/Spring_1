@@ -20,4 +20,15 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByFilter(LocalDateTime ageFrom,
                               LocalDateTime ageTo
                               );
+
+    @Query(nativeQuery = true,
+            value = "SELECT * FROM bookings u " +
+                    "WHERE  ( u.status = \'ACTIVE\') AND " +
+                    "u.time < :timeLimit   ")
+    List<Booking> findActiveBookingDay(LocalDateTime timeLimit);
+
+    @Query(nativeQuery = true,
+            value = "SELECT * FROM bookings u " +
+                    "WHERE  ( u.status = \'COMPLITED\')")
+    List<Booking> findComplitedBooking();
 }

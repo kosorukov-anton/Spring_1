@@ -2,6 +2,7 @@ package com.spring.techserv.service;
 
 import com.spring.techserv.constants.BookingStatus;
 import com.spring.techserv.constants.Role;
+import com.spring.techserv.dataClient.DataClient;
 import com.spring.techserv.dto.AdvNotification;
 import com.spring.techserv.dto.BookingRequestDTO;
 import com.spring.techserv.dto.BookingResponseDTO;
@@ -12,11 +13,15 @@ import com.spring.techserv.exception.BookingException;
 import com.spring.techserv.mapper.BookingMapper;
 import com.spring.techserv.repository.BookingRepository;
 import com.spring.techserv.repository.ServiceRepository;
+import feign.FeignException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -25,9 +30,11 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 @Service
+@EnableScheduling
 public class ServiceBooking {
 
     private final BookingRepository bookingRepository;
@@ -35,6 +42,7 @@ public class ServiceBooking {
     private final ServiceRepository serviceRepository;
     private final UserService userService;
     private final NotificationService notificationService;
+    private final DataClient dataClient;
 
     public Long registerBooking(@Valid BookingRequestDTO bookingRequest) {
 
@@ -140,4 +148,39 @@ public class ServiceBooking {
         bookingRepository.save(bookingDB);
         return bookingDB.getIdBooking();
     }
+
+    @Async("address-service") // задачи будут выполняться отдельным пулом
+    @Scheduled(fixedRate = 24, timeUnit = TimeUnit.HOURS)
+    public List<BookingResponseDTO> findActiveBooking() {
+        LocalDateTime time=LocalDateTime.now();
+        List<Booking> bookings  = bookingRepository.findActiveBookingDay(time);
+        if (bookings.isEmpty()) throw new BookingException(HttpStatus.NOT_FOUND, "Записи не найдены");
+        return sendRequest(bookings);
+    }
+
+    private void setStatusBookingComplited(List<Booking> bookings) {
+        if (!bookings.isEmpty()){
+            for(Booking b:bookings){
+                b.setBookingStatus(BookingStatus.COMPLITED);
+                bookingRepository.save(b);
+            }
+        }
+    }
+
+    public List<BookingResponseDTO> sendRequest(List<Booking> bookings) {
+        List<BookingResponseDTO> bookingResponseDTO = bookings.stream().map(bookingMapper::entityToMap).toList();
+        List<Integer> processBooking = null;
+        try {
+            processBooking = dataClient.processBooking(bookingResponseDTO);
+            setStatusBookingComplited(bookings);
+            System.out.println("удачная отправка");
+        } catch (FeignException e) {
+            System.out.println(" ///FeignException");
+        }catch (Exception e) {
+            System.out.println("не отправилось");
+        }
+        System.out.println(" результат"+processBooking);
+        return bookingResponseDTO;
+    }
+
 }
